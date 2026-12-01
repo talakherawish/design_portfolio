@@ -218,9 +218,12 @@
   .lightbox{
     position:fixed; inset:0; z-index:100; display:flex; align-items:center; justify-content:center;
     background:rgba(20,18,10,0.88); opacity:0; visibility:hidden; pointer-events:none;
-    padding:clamp(16px,6vw,56px); transition:opacity .2s ease;
+    padding:clamp(16px,6vw,56px);
+    /* the backdrop fades out, but visibility waits so the image can morph back
+       to its thumbnail before the surface is dropped */
+    transition:opacity .24s ease, visibility 0s linear .24s;
   }
-  .lightbox.is-open{ opacity:1; visibility:visible; pointer-events:auto; }
+  .lightbox.is-open{ opacity:1; visibility:visible; pointer-events:auto; transition:opacity .24s ease, visibility 0s linear 0s; }
   .lb-img{
     max-width:min(880px,100%); max-height:88vh; width:auto; height:auto;
     filter:drop-shadow(0 20px 40px rgba(0,0,0,0.45));
@@ -590,9 +593,24 @@
       });
       var dots = Array.prototype.slice.call(dotsWrap.children);
 
+      // at a scroll boundary the arrow would do nothing, which reads as broken:
+      // give ~10px in the pressed direction and spring back instead.
+      function galleryNudge(dir){
+        if (reduce || !gallery.animate) { return; }
+        gallery.animate(
+          [ { transform:'translateX(0)' },
+            { transform:'translateX(' + (dir * -10) + 'px)', offset:0.35 },
+            { transform:'translateX(0)' } ],
+          { duration:260, easing:'cubic-bezier(.22,.68,.36,1)' }
+        );
+      }
+
       shell.querySelectorAll('.g-arrow').forEach(function(btn){
         btn.addEventListener('click', function(){
           var dir = parseInt(btn.getAttribute('data-dir'), 10);
+          var atStart = gallery.scrollLeft <= 1;
+          var atEnd = gallery.scrollLeft + gallery.clientWidth >= gallery.scrollWidth - 1;
+          if ((dir < 0 && atStart) || (dir > 0 && atEnd)) { galleryNudge(dir); return; }
           var cardWidth = cards[0].getBoundingClientRect().width + (parseFloat(getComputedStyle(gallery).gap) || 0);
           gallery.scrollBy({ left: dir * cardWidth, behavior: reduce ? 'auto' : 'smooth' });
         });
@@ -629,9 +647,25 @@
       var img = lbImages[lbIndex];
       lbImg.src = img.src;
       lbImg.alt = img.alt;
-      // dir: +1 moving forward (slides in from the right), -1 back, 0 opening (no slide)
-      lbImg.style.setProperty('--lb-dir', dir || 0);
-      lbImg.classList.remove('lb-anim'); void lbImg.offsetWidth; lbImg.classList.add('lb-anim');
+      // dir: +1 moving forward (slides in from the right), -1 back, 0 opening.
+      // opening is handled by a morph from the thumbnail, so skip the side-slide.
+      if (dir) {
+        lbImg.style.setProperty('--lb-dir', dir);
+        lbImg.classList.remove('lb-anim'); void lbImg.offsetWidth; lbImg.classList.add('lb-anim');
+      }
+    }
+
+    // FLIP: grow the enlarged image out of the thumbnail it came from, so the
+    // eye tracks where the picture went instead of a new panel popping in.
+    function lbGeom(sourceEl){
+      var first = sourceEl.getBoundingClientRect();
+      var last = lbImg.getBoundingClientRect();
+      if (!first.width || !last.width) { return null; }
+      return {
+        dx: (first.left + first.width / 2) - (last.left + last.width / 2),
+        dy: (first.top + first.height / 2) - (last.top + last.height / 2),
+        s: first.width / last.width
+      };
     }
 
     function openLightbox(images, startIndex){
@@ -642,14 +676,35 @@
       lightbox.setAttribute('aria-hidden', 'false');
       document.body.style.overflow = 'hidden';
       lbClose.focus();
+      var g = (reduce || !lbImg.animate) ? null : lbGeom(images[lbIndex]);
+      if (g) {
+        lbImg.animate(
+          [ { transform:'translate(' + g.dx + 'px,' + g.dy + 'px) scale(' + g.s + ')', opacity:0.5 },
+            { transform:'none', opacity:1 } ],
+          { duration:300, easing:'cubic-bezier(.22,.68,.36,1)' }
+        );
+      }
     }
 
     function closeLightbox(){
-      lightbox.classList.remove('is-open');
-      lightbox.setAttribute('aria-hidden', 'true');
-      document.body.style.overflow = '';
-      lbImg.src = '';
-      if (lastFocused) { lastFocused.focus(); }
+      var source = lbImages[lbIndex];
+      function finish(){
+        lightbox.setAttribute('aria-hidden', 'true');
+        document.body.style.overflow = '';
+        lbImg.src = '';
+        lbImg.style.transform = '';
+        if (lastFocused) { lastFocused.focus(); }
+      }
+      var g = (reduce || !lbImg.animate || !source) ? null : lbGeom(source);
+      lightbox.classList.remove('is-open'); // backdrop fades, visibility held .24s
+      if (!g) { finish(); return; }
+      var anim = lbImg.animate(
+        [ { transform:'none' },
+          { transform:'translate(' + g.dx + 'px,' + g.dy + 'px) scale(' + g.s + ')' } ],
+        { duration:240, easing:'cubic-bezier(.4,0,.2,1)' }
+      );
+      anim.onfinish = finish;
+      anim.oncancel = finish;
     }
 
     document.querySelectorAll('.gallery-shell:not(.ig-shell)').forEach(function(shell){
