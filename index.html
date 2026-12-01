@@ -44,12 +44,41 @@
     --measure: 62ch;
     --content-w: 1180px;
     --pad-inline: clamp(22px, 6vw, 88px);
+
+    /* a deliberately light, editorial palette — declare it so form controls,
+       scrollbars and the viewport render in the intended appearance */
+    color-scheme: light;
   }
 
   *,*::before,*::after{ box-sizing:border-box; }
   @media (prefers-reduced-motion: reduce){
     *{ animation-duration:0.01ms !important; animation-iteration-count:1 !important; transition-duration:0.01ms !important; scroll-behavior:auto !important; }
   }
+
+  /* HIG accessibility: the translucent control surfaces (the sticky nav, the
+     lightbox, the reel sound button) respond to Reduce Transparency by turning
+     opaque — no blur, no see-through, so foreground text stays legible */
+  @media (prefers-reduced-transparency: reduce){
+    .nav{ background:var(--cream); backdrop-filter:none; }
+    .lightbox{ background:rgb(20,18,10); }
+    .reel-sound{ background:rgb(20,31,42); backdrop-filter:none; }
+    .reel-sound:hover{ background:rgb(14,22,30); }
+    .lb-close, .lb-arrow{ background:rgb(52,48,38); }
+    .lb-close:hover, .lb-arrow:hover{ background:rgb(72,67,54); }
+  }
+
+  /* HIG accessibility: when the default scheme doesn't already clear the higher
+     contrast bar, provide one for Increase Contrast — darker secondary text,
+     firmer lines, a thicker focus ring, and full-strength fine print */
+  @media (prefers-contrast: more){
+    :root{ --ink-soft:#4C4636; --line:#B9A878; }
+    .nav{ border-bottom-width:2px; }
+    .nav-links a:hover, .nav-links a:focus-visible{ border-color:var(--navy); }
+    .tag{ outline:1px solid rgba(42,40,32,0.35); }
+    footer .fine{ opacity:1; }
+    a:focus-visible, button:focus-visible, .gallery:focus-visible, .reels:focus-visible{ outline-width:3px; }
+  }
+
   html{ scroll-behavior:smooth; }
 
   body{
