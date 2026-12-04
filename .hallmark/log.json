@@ -1,0 +1,40 @@
+[
+ {
+  "mode": "redesign",
+  "depth": "polish",
+  "scope": "page",
+  "genre": "editorial",
+  "entry": "index.html",
+  "prompt": "a design portfolio for a visual designer working in print, product and social",
+  "waived": [
+   "37",
+   "80",
+   "47b"
+  ],
+  "fixed": [
+   "19",
+   "29",
+   "33",
+   "34",
+   "40",
+   "44b",
+   "48",
+   "54",
+   "62",
+   "63",
+   "66",
+   "67",
+   "69",
+   "76"
+  ],
+  "printed": [
+   "8",
+   "9",
+   "24b",
+   "58",
+   "59"
+  ],
+  "built": "the project",
+  "date": "2026-12-04"
+ }
+]
