@@ -46,5 +46,11 @@
     "caption": "cup song",
     "mp4": "clips/cup-song.mp4",
     "poster": "clips/cup-song.jpg"
+  },
+  {
+    "slug": "with-you-silly",
+    "caption": "with you silly",
+    "mp4": "clips/with-you-silly.mp4",
+    "poster": "clips/with-you-silly.jpg"
   }
 ]
