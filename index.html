@@ -290,14 +290,6 @@
   .lb-arrow.lb-next{ right:clamp(8px,3vw,32px); }
   @media (max-width:560px){ .lb-arrow{ width:44px; height:44px; } }
 
-  /* ---------- dignity (document treatment) ---------- */
-  /* reaches a little past the wrapper padding so the screenshot reads larger */
-  .doc-figure{ margin:0 calc(var(--pad-inline) * -0.45); }
-  .doc-figure img{ display:block; width:100%; height:auto; }
-  .doc-cap{ text-align:center; margin-top:14px; font-size:var(--fs-small); color:var(--ink-soft); letter-spacing:0.02em; }
-  .doc-cap b{ color:var(--ink); font-weight:600; }
-  .cta-row{ margin-top:26px; display:flex; justify-content:center; }
-
   /* ---------- social reels carousel ---------- */
   .reels{ position:relative; max-width:1100px; margin:0 auto; }
   /* The row is the shape the clips ship in: it needs no scripting (62), and
@@ -392,6 +384,7 @@
 </style>
 <script>document.documentElement.className = 'js';</script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<link rel="preload" href="assets/fonts/fraunces.woff2" as="font" type="font/woff2" crossorigin />
 <link rel="stylesheet" href="assets/play.css" />
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -416,9 +409,9 @@
 <header class="nav">
   <a class="nav-mark" href="#top">Tala Kherawish</a>
   <ul class="nav-links">
-    <li><a href="#zaan" data-nav="zaan packaging loyalty signage">Hospitality</a></li>
+    <li><a href="#zaan" data-nav="zaan packaging signage">Hospitality</a></li>
     <li><a href="#aqar" data-nav="aqar">Product</a></li>
-    <li><a href="#dignity" data-nav="dignity">Web</a></li>
+    <li><a href="#dignity" data-nav="dignity portfolio">Web</a></li>
     <li><a href="#solidarity" data-nav="solidarity">Print</a></li>
     <li><a href="#social" data-nav="social">Social</a></li>
   </ul>
@@ -427,14 +420,7 @@
 
 <main id="top">
   <section class="hero" data-hero>
-    <div class="hero-float" aria-hidden="true">
-      <a class="hf hf-1" href="#zaan" tabindex="-1" data-depth="0.9"><span class="hf-in"><img data-from="#zaan .g-card:nth-child(1) img" alt=""></span></a>
-      <a class="hf hf-2 hf-reel" href="#social" tabindex="-1" data-depth="0.5"><span class="hf-in"><img src="clips/ice-caramel-latte.jpg" alt=""></span></a>
-      <a class="hf hf-3 hf-phone" href="#aqar" tabindex="-1" data-depth="1.15"><span class="hf-in"><img data-from="#aqar .g-card:nth-child(3) img" alt=""></span></a>
-      <a class="hf hf-4" href="#solidarity" tabindex="-1" data-depth="0.7"><span class="hf-in"><img src="assets/work/booklet.webp" alt=""></span></a>
-    </div>
     <div class="hero-copy">
-      <p class="hero-kicker">Portfolio</p>
       <h1 class="hero-name" data-split>Tala Kherawish</h1>
       <p class="hero-role">Visual design, for print, product &amp; social.</p>
       <p class="hero-lead">Menus, packaging, loyalty cards and wall menus for hospitality brands, alongside app interfaces, a university website and conference print.</p>
@@ -448,16 +434,7 @@
         <circle class="br-berry" cx="97" cy="46" r="3"/><circle class="br-berry" cx="169" cy="30" r="2.4"/>
       </svg>
     </div>
-    <a class="scroll-cue" href="#zaan" aria-label="Scroll to the work">
-      <svg viewBox="0 0 120 120" aria-hidden="true">
-        <defs><path id="cue-ring" d="M60,60 m-46,0 a46,46 0 1,1 92,0 a46,46 0 1,1 -92,0"/></defs>
-        <text><textPath href="#cue-ring">scroll · see the work · scroll · see the work ·</textPath></text>
-      </svg>
-      <svg class="cue-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
-    </a>
   </section>
-
-  <div class="marquee" aria-hidden="true"><div class="mq-track"><div class="mq-group"><span>Menu design</span><svg class="mq-leaf" viewBox="0 0 20 8" aria-hidden="true"><ellipse cx="10" cy="4" rx="9" ry="3.4" transform="rotate(-18 10 4)"/></svg><span><em>packaging</em></span><svg class="mq-leaf" viewBox="0 0 20 8" aria-hidden="true"><ellipse cx="10" cy="4" rx="9" ry="3.4" transform="rotate(-18 10 4)"/></svg><span>Loyalty cards</span><svg class="mq-leaf" viewBox="0 0 20 8" aria-hidden="true"><ellipse cx="10" cy="4" rx="9" ry="3.4" transform="rotate(-18 10 4)"/></svg><span><em>wall menus</em></span><svg class="mq-leaf" viewBox="0 0 20 8" aria-hidden="true"><ellipse cx="10" cy="4" rx="9" ry="3.4" transform="rotate(-18 10 4)"/></svg><span>App interfaces</span><svg class="mq-leaf" viewBox="0 0 20 8" aria-hidden="true"><ellipse cx="10" cy="4" rx="9" ry="3.4" transform="rotate(-18 10 4)"/></svg><span><em>websites</em></span><svg class="mq-leaf" viewBox="0 0 20 8" aria-hidden="true"><ellipse cx="10" cy="4" rx="9" ry="3.4" transform="rotate(-18 10 4)"/></svg><span>Print</span><svg class="mq-leaf" viewBox="0 0 20 8" aria-hidden="true"><ellipse cx="10" cy="4" rx="9" ry="3.4" transform="rotate(-18 10 4)"/></svg><span><em>social</em></span><svg class="mq-leaf" viewBox="0 0 20 8" aria-hidden="true"><ellipse cx="10" cy="4" rx="9" ry="3.4" transform="rotate(-18 10 4)"/></svg><span>Arabic &amp; English type</span><svg class="mq-leaf" viewBox="0 0 20 8" aria-hidden="true"><ellipse cx="10" cy="4" rx="9" ry="3.4" transform="rotate(-18 10 4)"/></svg></div><div class="mq-group"><span>Menu design</span><svg class="mq-leaf" viewBox="0 0 20 8" aria-hidden="true"><ellipse cx="10" cy="4" rx="9" ry="3.4" transform="rotate(-18 10 4)"/></svg><span><em>packaging</em></span><svg class="mq-leaf" viewBox="0 0 20 8" aria-hidden="true"><ellipse cx="10" cy="4" rx="9" ry="3.4" transform="rotate(-18 10 4)"/></svg><span>Loyalty cards</span><svg class="mq-leaf" viewBox="0 0 20 8" aria-hidden="true"><ellipse cx="10" cy="4" rx="9" ry="3.4" transform="rotate(-18 10 4)"/></svg><span><em>wall menus</em></span><svg class="mq-leaf" viewBox="0 0 20 8" aria-hidden="true"><ellipse cx="10" cy="4" rx="9" ry="3.4" transform="rotate(-18 10 4)"/></svg><span>App interfaces</span><svg class="mq-leaf" viewBox="0 0 20 8" aria-hidden="true"><ellipse cx="10" cy="4" rx="9" ry="3.4" transform="rotate(-18 10 4)"/></svg><span><em>websites</em></span><svg class="mq-leaf" viewBox="0 0 20 8" aria-hidden="true"><ellipse cx="10" cy="4" rx="9" ry="3.4" transform="rotate(-18 10 4)"/></svg><span>Print</span><svg class="mq-leaf" viewBox="0 0 20 8" aria-hidden="true"><ellipse cx="10" cy="4" rx="9" ry="3.4" transform="rotate(-18 10 4)"/></svg><span><em>social</em></span><svg class="mq-leaf" viewBox="0 0 20 8" aria-hidden="true"><ellipse cx="10" cy="4" rx="9" ry="3.4" transform="rotate(-18 10 4)"/></svg><span>Arabic &amp; English type</span><svg class="mq-leaf" viewBox="0 0 20 8" aria-hidden="true"><ellipse cx="10" cy="4" rx="9" ry="3.4" transform="rotate(-18 10 4)"/></svg></div></div></div>
 
   <!-- ================= ZAAN ================= -->
   <section class="case" id="zaan">
@@ -504,55 +481,57 @@
   <section class="case" id="packaging">
     <div class="wrap">
       <div class="case-head">
-        <p class="case-num"><b>02</b>Hospitality · Packaging</p>
-        <h2 class="case-title">Hot cups</h2>
-        <p class="case-sub">Two carton cups, made to be turned in the hand.</p>
+        <p class="case-num"><b>02</b>Hospitality · Packaging &amp; loyalty</p>
+        <h2 class="case-title">Cups, hot and iced</h2>
+        <p class="case-sub">A holiday cup for 505, an iced cup for Hive.</p>
         <div class="tags">
           <span class="tag olive">Packaging</span>
           <span class="tag pink">Print Design</span>
           <span class="tag sky">Hospitality</span>
         </div>
-        <p class="case-desc">Two hot-drink cups: the wrap, the lid, and how the design holds up from every side. Drag either cup to turn it around.</p>
+        <p class="case-desc">505 hangs from a gold ribbon with a split red bauble as the zero, and a watercolour tree waits on the back. Hive prints straight onto clear plastic, with a bee for the dot on the i and “Have an iced day” behind it. Pick a cup to bring it closer, then turn it round.</p>
       </div>
 
-      <div class="cup-stage" data-cups data-cursor="Drag to spin">
-        <canvas aria-label="Two hot cups in 3D. Drag sideways to turn them." role="img"></canvas>
+      <div class="cup-stage" data-cups data-art505="assets/work/cup-505.webp" data-front505="0.2725" data-back505="0.7235" data-art-hive-front="assets/work/hive-front.webp" data-art-hive-back="assets/work/hive-back.webp">
+        <div class="cup-scrim" data-cup-scrim></div>
+        <canvas aria-label="Two takeaway cups floating side by side in 3D: the 505 holiday hot cup, and the clear Hive cup holding an iced latte." role="img"></canvas>
         <p class="cup-status" data-cup-status>Pouring…</p>
-        <span class="ph-chip" data-cup-ph hidden>Placeholder wraps</span>
-        <p class="stage-hint" data-cup-hint><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16M8 8l-4 4 4 4M16 8l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Drag a cup to turn it</p>
-      </div>
-    </div>
-  </section>
-
-  <!-- ================= LOYALTY ================= -->
-  <section class="case" id="loyalty">
-    <div class="wrap">
-      <div class="case-head">
-        <p class="case-num"><b>03</b>Hospitality · Loyalty</p>
-        <h2 class="case-title">Loyalty card</h2>
-        <p class="case-sub">Buy nine, the tenth is on the house.</p>
-        <div class="tags">
-          <span class="tag olive">Print Design</span>
-          <span class="tag pink">Loyalty</span>
-          <span class="tag sky">Hospitality</span>
+        <div class="cup-labels">
+          <button class="cup-label" type="button" data-cup-open data-name="505 holiday cup"><b>505</b>Holiday hot cup</button>
+          <button class="cup-label" type="button" data-cup-open data-name="Hive iced cup"><b>Hive</b>Iced latte cup</button>
         </div>
-        <p class="case-desc">A stamp card for regulars. Tap the card to give it a stamp, and see what happens on the tenth.</p>
+        <button class="cup-round cup-close" type="button" data-cup-close aria-label="Put the cup back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <div class="cup-bar" data-cup-bar>
+          <button class="cup-round" type="button" data-cup-prev aria-label="Previous cup"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          <p class="cup-now"><span data-cup-name aria-live="polite"></span><button type="button" data-cup-turn>Turn it round</button></p>
+          <button class="cup-round" type="button" data-cup-next aria-label="Next cup"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        </div>
       </div>
+
+      <div class="sub-piece" id="loyalty">
+        <div class="sub-head">
+          <h3 class="sub-title">Loyalty card</h3>
+          <p class="case-desc">505’s card is cut in the shape of its own cup, with seven spots on the back. Each coffee comes with a bean sticker. Pick one to stick it on, or drag it where you want it.</p>
+        </div>
 
       <div class="loyal" data-loyal>
         <div class="loyal-stage">
-          <span class="ph-chip">Placeholder design</span>
           <div class="lcard-float">
-            <div class="lcard" data-card role="button" tabindex="0" aria-label="Loyalty card. Press to add a stamp." data-cursor="Tap to stamp">
+            <div class="lcard is-flipped" data-card>
               <div class="lcard-press">
                 <div class="lcard-inner">
-                  <div class="lcard-face lcard-stamps">
-                    <div class="lc-head"><span class="lc-title">Loyalty card</span><span class="lc-rule">Buy 9 · get 1 free</span></div>
-                    <div class="lc-grid"><span class="slot" data-slot><i>1</i></span><span class="slot" data-slot><i>2</i></span><span class="slot" data-slot><i>3</i></span><span class="slot" data-slot><i>4</i></span><span class="slot" data-slot><i>5</i></span><span class="slot" data-slot><i>6</i></span><span class="slot" data-slot><i>7</i></span><span class="slot" data-slot><i>8</i></span><span class="slot" data-slot><i>9</i></span><span class="slot slot-free" data-slot><i>free</i></span></div>
+                  <div class="lcard-face lcard-back">
+                    <img src="assets/work/loyalty-back.webp" width="932" height="1388" alt="Back of the 505 loyalty card: a navy cup with a white lid and seven white spots for bean stickers." draggable="false">
+                    <span class="spot" data-spot style="left:30.69%;top:45.82%"></span>
+                    <span class="spot" data-spot style="left:49.14%;top:45.82%"></span>
+                    <span class="spot" data-spot style="left:67.7%;top:45.82%"></span>
+                    <span class="spot" data-spot style="left:30.69%;top:57.78%"></span>
+                    <span class="spot" data-spot style="left:49.14%;top:57.78%"></span>
+                    <span class="spot" data-spot style="left:67.7%;top:57.78%"></span>
+                    <span class="spot" data-spot style="left:49.14%;top:69.81%"></span>
                   </div>
                   <div class="lcard-face lcard-front">
-                    <span class="lc-mark">Loyalty</span>
-                    <svg class="lc-branch" viewBox="0 0 260 70" aria-hidden="true"><use href="#branch"/></svg>
+                    <img src="assets/work/loyalty-front.webp" width="932" height="1388" alt="Front of the 505 loyalty card: the same cup with 505 across it, a split coffee bean as the zero." draggable="false">
                   </div>
                 </div>
               </div>
@@ -562,15 +541,22 @@
         </div>
 
         <div class="loyal-side">
-          <p class="loyal-count"><span class="lc-n" data-count>0</span><span class="lc-of">/9</span></p>
-          <p class="loyal-msg" data-msg aria-live="polite">Tap the card to add your first stamp.</p>
-          <div class="loyal-actions">
-            <button class="btn btn-primary" type="button" data-stamp>Add a stamp</button>
-            <button class="btn btn-ghost" type="button" data-flip>Turn it over</button>
+          <div class="bean-pile" data-pile role="group" aria-label="Bean stickers">
+            <button class="bean" type="button" data-bean data-cursor="Stick it on" aria-label="Stick a bean on the card" style="left:4%;top:30%;--r:-38deg"><svg class="bean-art" viewBox="-302 -302 604 604" aria-hidden="true"><path class="bean-edge" d="M35,-192C-5,-198 -70,-170 -115,-108C-150,-58 -167,10 -162,60C-159,100 -145,125 -127,139C-100,148 -50,125 -20,90C5,60 19,20 19,-30C19,-75 5,-125 20,-150C27,-162 37,-178 35,-192ZM85,-178C120,-165 150,-115 163,-70C175,-20 160,40 135,85C100,145 50,185 5,190C-25,193 -55,192 -70,177C-60,165 -20,150 8,115C35,80 51,30 51,-20C51,-60 44,-110 53,-145C60,-165 72,-180 85,-178Z"/><path class="bean-ink" d="M35,-192C-5,-198 -70,-170 -115,-108C-150,-58 -167,10 -162,60C-159,100 -145,125 -127,139C-100,148 -50,125 -20,90C5,60 19,20 19,-30C19,-75 5,-125 20,-150C27,-162 37,-178 35,-192ZM85,-178C120,-165 150,-115 163,-70C175,-20 160,40 135,85C100,145 50,185 5,190C-25,193 -55,192 -70,177C-60,165 -20,150 8,115C35,80 51,30 51,-20C51,-60 44,-110 53,-145C60,-165 72,-180 85,-178Z"/></svg></button>
+            <button class="bean" type="button" data-bean data-cursor="Stick it on" aria-label="Stick a bean on the card" style="left:27%;top:2%;--r:64deg"><svg class="bean-art" viewBox="-302 -302 604 604" aria-hidden="true"><path class="bean-edge" d="M35,-192C-5,-198 -70,-170 -115,-108C-150,-58 -167,10 -162,60C-159,100 -145,125 -127,139C-100,148 -50,125 -20,90C5,60 19,20 19,-30C19,-75 5,-125 20,-150C27,-162 37,-178 35,-192ZM85,-178C120,-165 150,-115 163,-70C175,-20 160,40 135,85C100,145 50,185 5,190C-25,193 -55,192 -70,177C-60,165 -20,150 8,115C35,80 51,30 51,-20C51,-60 44,-110 53,-145C60,-165 72,-180 85,-178Z"/><path class="bean-ink" d="M35,-192C-5,-198 -70,-170 -115,-108C-150,-58 -167,10 -162,60C-159,100 -145,125 -127,139C-100,148 -50,125 -20,90C5,60 19,20 19,-30C19,-75 5,-125 20,-150C27,-162 37,-178 35,-192ZM85,-178C120,-165 150,-115 163,-70C175,-20 160,40 135,85C100,145 50,185 5,190C-25,193 -55,192 -70,177C-60,165 -20,150 8,115C35,80 51,30 51,-20C51,-60 44,-110 53,-145C60,-165 72,-180 85,-178Z"/></svg></button>
+            <button class="bean" type="button" data-bean data-cursor="Stick it on" aria-label="Stick a bean on the card" style="left:31%;top:44%;--r:152deg"><svg class="bean-art" viewBox="-302 -302 604 604" aria-hidden="true"><path class="bean-edge" d="M35,-192C-5,-198 -70,-170 -115,-108C-150,-58 -167,10 -162,60C-159,100 -145,125 -127,139C-100,148 -50,125 -20,90C5,60 19,20 19,-30C19,-75 5,-125 20,-150C27,-162 37,-178 35,-192ZM85,-178C120,-165 150,-115 163,-70C175,-20 160,40 135,85C100,145 50,185 5,190C-25,193 -55,192 -70,177C-60,165 -20,150 8,115C35,80 51,30 51,-20C51,-60 44,-110 53,-145C60,-165 72,-180 85,-178Z"/><path class="bean-ink" d="M35,-192C-5,-198 -70,-170 -115,-108C-150,-58 -167,10 -162,60C-159,100 -145,125 -127,139C-100,148 -50,125 -20,90C5,60 19,20 19,-30C19,-75 5,-125 20,-150C27,-162 37,-178 35,-192ZM85,-178C120,-165 150,-115 163,-70C175,-20 160,40 135,85C100,145 50,185 5,190C-25,193 -55,192 -70,177C-60,165 -20,150 8,115C35,80 51,30 51,-20C51,-60 44,-110 53,-145C60,-165 72,-180 85,-178Z"/></svg></button>
+            <button class="bean" type="button" data-bean data-cursor="Stick it on" aria-label="Stick a bean on the card" style="left:55%;top:22%;--r:-96deg"><svg class="bean-art" viewBox="-302 -302 604 604" aria-hidden="true"><path class="bean-edge" d="M35,-192C-5,-198 -70,-170 -115,-108C-150,-58 -167,10 -162,60C-159,100 -145,125 -127,139C-100,148 -50,125 -20,90C5,60 19,20 19,-30C19,-75 5,-125 20,-150C27,-162 37,-178 35,-192ZM85,-178C120,-165 150,-115 163,-70C175,-20 160,40 135,85C100,145 50,185 5,190C-25,193 -55,192 -70,177C-60,165 -20,150 8,115C35,80 51,30 51,-20C51,-60 44,-110 53,-145C60,-165 72,-180 85,-178Z"/><path class="bean-ink" d="M35,-192C-5,-198 -70,-170 -115,-108C-150,-58 -167,10 -162,60C-159,100 -145,125 -127,139C-100,148 -50,125 -20,90C5,60 19,20 19,-30C19,-75 5,-125 20,-150C27,-162 37,-178 35,-192ZM85,-178C120,-165 150,-115 163,-70C175,-20 160,40 135,85C100,145 50,185 5,190C-25,193 -55,192 -70,177C-60,165 -20,150 8,115C35,80 51,30 51,-20C51,-60 44,-110 53,-145C60,-165 72,-180 85,-178Z"/></svg></button>
+            <button class="bean" type="button" data-bean data-cursor="Stick it on" aria-label="Stick a bean on the card" style="left:73%;top:52%;--r:21deg"><svg class="bean-art" viewBox="-302 -302 604 604" aria-hidden="true"><path class="bean-edge" d="M35,-192C-5,-198 -70,-170 -115,-108C-150,-58 -167,10 -162,60C-159,100 -145,125 -127,139C-100,148 -50,125 -20,90C5,60 19,20 19,-30C19,-75 5,-125 20,-150C27,-162 37,-178 35,-192ZM85,-178C120,-165 150,-115 163,-70C175,-20 160,40 135,85C100,145 50,185 5,190C-25,193 -55,192 -70,177C-60,165 -20,150 8,115C35,80 51,30 51,-20C51,-60 44,-110 53,-145C60,-165 72,-180 85,-178Z"/><path class="bean-ink" d="M35,-192C-5,-198 -70,-170 -115,-108C-150,-58 -167,10 -162,60C-159,100 -145,125 -127,139C-100,148 -50,125 -20,90C5,60 19,20 19,-30C19,-75 5,-125 20,-150C27,-162 37,-178 35,-192ZM85,-178C120,-165 150,-115 163,-70C175,-20 160,40 135,85C100,145 50,185 5,190C-25,193 -55,192 -70,177C-60,165 -20,150 8,115C35,80 51,30 51,-20C51,-60 44,-110 53,-145C60,-165 72,-180 85,-178Z"/></svg></button>
+            <button class="bean" type="button" data-bean data-cursor="Stick it on" aria-label="Stick a bean on the card" style="left:78%;top:0%;--r:118deg"><svg class="bean-art" viewBox="-302 -302 604 604" aria-hidden="true"><path class="bean-edge" d="M35,-192C-5,-198 -70,-170 -115,-108C-150,-58 -167,10 -162,60C-159,100 -145,125 -127,139C-100,148 -50,125 -20,90C5,60 19,20 19,-30C19,-75 5,-125 20,-150C27,-162 37,-178 35,-192ZM85,-178C120,-165 150,-115 163,-70C175,-20 160,40 135,85C100,145 50,185 5,190C-25,193 -55,192 -70,177C-60,165 -20,150 8,115C35,80 51,30 51,-20C51,-60 44,-110 53,-145C60,-165 72,-180 85,-178Z"/><path class="bean-ink" d="M35,-192C-5,-198 -70,-170 -115,-108C-150,-58 -167,10 -162,60C-159,100 -145,125 -127,139C-100,148 -50,125 -20,90C5,60 19,20 19,-30C19,-75 5,-125 20,-150C27,-162 37,-178 35,-192ZM85,-178C120,-165 150,-115 163,-70C175,-20 160,40 135,85C100,145 50,185 5,190C-25,193 -55,192 -70,177C-60,165 -20,150 8,115C35,80 51,30 51,-20C51,-60 44,-110 53,-145C60,-165 72,-180 85,-178Z"/></svg></button>
           </div>
-          <button class="text-btn" type="button" data-reset hidden>Start a new card</button>
+          <p class="loyal-count"><span class="lc-n" data-count>1</span><span class="lc-of">/7</span></p>
+          <p class="loyal-msg" data-msg aria-live="polite">One bean on already. Six to go.</p>
+          <div class="loyal-actions">
+            <button class="btn btn-ghost" type="button" data-flip>Turn it over</button>
+            <button class="btn btn-ghost" type="button" data-reset hidden>Start a new card</button>
+          </div>
         </div>
-        <template data-sticker><span class="sticker"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.2 6.2h13.6v2.1H5.2z" fill="currentColor"/><path d="M6.4 8.3h11.2L16.2 20.6H7.8z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M7.1 12.6h9.8" stroke="currentColor" stroke-width="1.4"/><path d="M8 4.4h8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></span></template>
+      </div>
       </div>
     </div>
   </section>
@@ -579,7 +565,7 @@
   <section class="case" id="signage">
     <div class="wrap">
       <div class="case-head">
-        <p class="case-num"><b>04</b>Hospitality · Signage</p>
+        <p class="case-num"><b>03</b>Hospitality · Signage</p>
         <h2 class="case-title">Wall menus</h2>
         <p class="case-sub">Menu boards for the screens behind the counter.</p>
         <div class="tags">
@@ -625,7 +611,7 @@
   <section class="case" id="aqar">
     <div class="wrap">
       <div class="case-head">
-        <p class="case-num"><b>05</b>Product · Mobile</p>
+        <p class="case-num"><b>04</b>Product · Mobile</p>
         <h2 class="case-title">Aqar</h2>
         <p class="case-sub">“Find a place to call your own.”</p>
         <div class="tags">
@@ -657,58 +643,95 @@
     </div>
   </section>
 
-  <!-- ================= DIGNITY ================= -->
-  <section class="case" id="dignity">
+  <!-- ================= WEBSITES: DIGNITY, SOLIDARITY, PORTFOLIO ================= -->
+  <section class="case" id="websites" data-open="dignity">
     <div class="wrap">
       <div class="case-head">
-        <p class="case-num"><b>06</b>Web</p>
-        <h2 class="case-title">Dignity</h2>
-        <p class="case-sub">Academic Initiative, Birzeit University</p>
-        <div class="tags">
-          <span class="tag olive">Website</span>
-          <span class="tag pink">Bilingual UX</span>
-          <span class="tag sky">Editorial Layout</span>
+        <p class="case-num"><b>05</b>Web · Print</p>
+        <h2 class="case-title">Websites</h2>
+        <p class="case-sub">Two for Birzeit University, and one of my own</p>
+        <p class="case-desc">A research initiative, a conference with its poster and banner, and my own portfolio. Each one has its own tab.</p>
+      </div>
+
+      <div class="win" data-win>
+        <div class="win-top">
+          <span class="win-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+          <div class="win-tabs" role="tablist" aria-label="Websites">
+            <button class="win-tab" type="button" role="tab" id="tab-dignity" aria-controls="dignity" aria-selected="true" data-tab="dignity"><i class="fav fav-dignity" aria-hidden="true"></i><span>Dignity</span></button>
+            <button class="win-tab" type="button" role="tab" id="tab-solidarity" aria-controls="solidarity" aria-selected="false" data-tab="solidarity"><i class="fav fav-solidarity" aria-hidden="true"></i><span>Solidarity</span></button>
+            <button class="win-tab" type="button" role="tab" id="tab-portfolio" aria-controls="portfolio" aria-selected="false" data-tab="portfolio"><i class="fav fav-portfolio" aria-hidden="true"></i><span>Portfolio</span></button>
+          </div>
         </div>
-        <p class="case-desc">The site for Birzeit University’s Dignity Academic Initiative, a research hub for faculty, fellows, and partners, structured around long-form publications, dialogue, and news, set in both Arabic and English.</p>
-      </div>
 
-      <figure class="doc-figure">
-        <img src="dashboard.png" alt="Dignity Academic Initiative website homepage — Birzeit University header, the headline 'Advancing scholarship in service of human dignity,' and a photograph of the initiative's office entrance." loading="lazy" decoding="async" />
-        <figcaption class="doc-cap"><b>Fig. 01</b> Homepage</figcaption>
-      </figure>
+        <div class="win-body">
+          <article class="win-page" id="dignity" role="tabpanel" aria-labelledby="tab-dignity">
+            <div class="win-stage">
+              <img class="win-shot" src="dashboard.png" width="1350" height="597" alt="Dignity Academic Initiative website homepage — Birzeit University header, the headline 'Advancing scholarship in service of human dignity,' and a photograph of the initiative's office entrance." loading="lazy" decoding="async">
+            </div>
+            <div class="win-info">
+              <div>
+                <h3 class="win-title">Dignity</h3>
+                <p class="win-sub">Academic Initiative, Birzeit University</p>
+                <div class="tags">
+                  <span class="tag olive">Website</span>
+                  <span class="tag pink">Bilingual UX</span>
+                  <span class="tag sky">Editorial Layout</span>
+                </div>
+              </div>
+              <div>
+                <p class="win-desc">The site for Birzeit University’s Dignity Academic Initiative, a research hub for faculty, fellows, and partners, structured around long-form publications, dialogue, and news, set in both Arabic and English.</p>
+                <a class="btn btn-primary" href="https://84-13-77-162.sslip.io/" target="_blank" rel="noopener noreferrer">View live site</a>
+              </div>
+            </div>
+          </article>
 
-      <div class="cta-row">
-        <a class="btn btn-primary" href="https://84-13-77-162.sslip.io/" target="_blank" rel="noopener noreferrer">View live site</a>
-      </div>
-    </div>
-  </section>
+          <article class="win-page" id="solidarity" role="tabpanel" aria-labelledby="tab-solidarity">
+            <div class="win-stage">
+              <img class="win-shot" src="assets/work/solidarity-site.webp" width="2000" height="884" alt="Solidarity conference website homepage: a menu across the top, the title 'Solidarity: From Sympathy with the Victim to Unification of Global Struggle', the dates 15 and 16 December 2026, and coloured threads twisting together across the page." loading="lazy" decoding="async">
+            </div>
+            <div class="win-info">
+              <div>
+                <h3 class="win-title">Solidarity</h3>
+                <p class="win-sub">Muwatin’s 31st Annual Conference, Birzeit University</p>
+                <div class="tags">
+                  <span class="tag olive">Website</span>
+                  <span class="tag olive">Print Design</span>
+                  <span class="tag pink">Event Identity</span>
+                  <span class="tag sky">Arabic / English Type</span>
+                </div>
+              </div>
+              <div>
+                <p class="win-desc">The identity for the 31st annual conference of the Muwatin Institute for Democracy and Human Rights: <em>From Sympathy with the Victim to Unification of Global Struggle.</em> Loose threads in six colours gather into one twisted cord, carried from the website to the A4 poster and the wide stage banner.</p>
+                <a class="btn btn-primary" href="https://conf-muwatin.birzeit.edu/" target="_blank" rel="noopener noreferrer">View live site</a>
+              </div>
+            </div>
+            <div class="win-prints" data-lightbox>
+              <img data-lb src="assets/work/booklet.webp" width="910" height="1287" alt="Solidarity conference poster, A4: Muwatin and Birzeit University logos, the title in Arabic and English, and a braided cord of coloured threads running down the right edge." loading="lazy" decoding="async">
+              <img data-lb src="assets/work/banner.webp" width="2600" height="1058" alt="Solidarity conference stage banner: the title in English on the left and Arabic on the right, the dates 15–16 December 2026 in the centre, and loose coloured threads twisting into a braid along the bottom." loading="lazy" decoding="async">
+            </div>
+          </article>
 
-  <!-- ================= SOLIDARITY ================= -->
-  <section class="case" id="solidarity">
-    <div class="wrap">
-      <div class="case-head">
-        <p class="case-num"><b>07</b>Print · Event identity</p>
-        <h2 class="case-title">Solidarity</h2>
-        <p class="case-sub">Muwatin’s 31st Annual Conference, Birzeit University</p>
-        <div class="tags">
-          <span class="tag olive">Print Design</span>
-          <span class="tag pink">Event Identity</span>
-          <span class="tag sky">Arabic / English Type</span>
+          <article class="win-page" id="portfolio" role="tabpanel" aria-labelledby="tab-portfolio">
+            <div class="win-stage">
+              <img class="win-shot" src="assets/work/portfolio-site.webp" width="2000" height="882" alt="Tala Kherawish’s portfolio homepage: the name in a large serif over a blue sky with clouds, and a greeting to the visitor in handwriting." loading="lazy" decoding="async">
+            </div>
+            <div class="win-info">
+              <div>
+                <h3 class="win-title">Portfolio</h3>
+                <p class="win-sub">My computer science side, under a live sky</p>
+                <div class="tags">
+                  <span class="tag olive">Website</span>
+                  <span class="tag pink">Design &amp; Code</span>
+                  <span class="tag sky">Handwritten Font</span>
+                </div>
+              </div>
+              <div>
+                <p class="win-desc">The sky behind the page is the one above me right now, drawn live from the real sun, moon, and weather over Ramallah. When it gets dark enough, the whole site changes to its night colours. The notes are set in a font made from my own handwriting.</p>
+                <a class="btn btn-primary" href="https://talakherawish.github.io/portfolio/" target="_blank" rel="noopener noreferrer">View live site</a>
+              </div>
+            </div>
+          </article>
         </div>
-        <p class="case-desc">The identity for the 31st annual conference of the Muwatin Institute for Democracy and Human Rights: <em>From Sympathy with the Victim to Unification of Global Struggle.</em> Loose threads in six colours gather into one twisted cord, carried from the A4 programme cover to the wide stage banner.</p>
-      </div>
-
-      <canvas class="braid" data-braid aria-hidden="true" data-cursor="Move the knot"></canvas>
-
-      <div class="sol-grid" data-lightbox>
-        <figure class="sol-booklet">
-          <img data-lb src="assets/work/booklet.webp" width="910" height="1287" alt="Solidarity conference programme cover, A4: Muwatin and Birzeit University logos, the title in Arabic and English, and a braided cord of coloured threads running down the right edge." loading="lazy" decoding="async">
-          <figcaption class="doc-cap"><b>Fig. 01</b> Programme cover, A4</figcaption>
-        </figure>
-        <figure class="sol-banner">
-          <img data-lb src="assets/work/banner.webp" width="2600" height="1058" alt="Solidarity conference stage banner: the title in English on the left and Arabic on the right, the dates 15–16 December 2026 in the centre, and loose coloured threads twisting into a braid along the bottom." loading="lazy" decoding="async">
-          <figcaption class="doc-cap"><b>Fig. 02</b> Stage banner</figcaption>
-        </figure>
       </div>
     </div>
   </section>
@@ -717,7 +740,7 @@
   <section class="case" id="social">
     <div class="wrap">
       <div class="case-head">
-        <p class="case-num"><b>08</b>Social</p>
+        <p class="case-num"><b>06</b>Social</p>
         <h2 class="case-title">Social</h2>
         <p class="case-sub">Content &amp; community management</p>
         <div class="tags">

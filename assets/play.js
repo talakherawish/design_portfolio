@@ -25,55 +25,14 @@
         '<span class="word" aria-hidden="true">' + Array.from(w).map(c => '<span class="ch" style="--i:' + (i++) + '">' + c + '</span>').join('') + '</span>'
       ).join(' ');
     }
-    $$('img[data-from]', hero).forEach(img => {
-      const src = $(img.dataset.from);
-      if (src) img.src = src.getAttribute('src');
-      else img.closest('.hf').remove();
-    });
-
-    const pieces = $$('.hf', hero).map(el => ({ el, d: parseFloat(el.dataset.depth) || 0.6, x: 0, y: 0 }));
-    let mx = 0, my = 0, on = false, raf = 0;
-    if (!reduce && pieces.length) {
-      if (fine) {
-        addEventListener('pointermove', e => {
-          mx = (e.clientX / innerWidth) * 2 - 1;
-          my = (e.clientY / innerHeight) * 2 - 1;
-        }, { passive: true });
-      }
-      const tick = () => {
-        const sy = scrollY;
-        pieces.forEach(p => {
-          const tx = -mx * p.d * 26, ty = -my * p.d * 18 - sy * p.d * 0.28;
-          p.x = lerp(p.x, tx, 0.08); p.y = lerp(p.y, ty, 0.08);
-          p.el.style.transform = 'translate3d(' + p.x.toFixed(2) + 'px,' + p.y.toFixed(2) + 'px,0)';
-        });
-        raf = on ? requestAnimationFrame(tick) : 0;
-      };
-      whileVisible(hero, v => { on = v; if (v && !raf) raf = requestAnimationFrame(tick); }, '0px');
-    }
-  }
-
-  /* ---------------- marquee follows the scroll ---------------- */
-  const mq = $('.mq-track');
-  if (mq && !reduce && mq.getAnimations) {
-    const anim = mq.getAnimations()[0];
-    let lastY = scrollY, rate = 1, target = 1, running = false;
-    const step = () => {
-      target = lerp(target, 1, 0.04);
-      rate = lerp(rate, target, 0.12);
-      if (anim) anim.playbackRate = rate;
-      if (Math.abs(rate - 1) > 0.01) requestAnimationFrame(step); else { running = false; if (anim) anim.playbackRate = 1; }
-    };
-    addEventListener('scroll', () => {
-      const dy = scrollY - lastY; lastY = scrollY;
-      target = clamp(1 + dy * 0.18, -5, 6);   // scrolling up runs it backwards
-      if (!running) { running = true; requestAnimationFrame(step); }
-    }, { passive: true });
   }
 
   /* ---------------- nav: progress + where you are ---------------- */
   const prog = $('.nav-progress');
   const navLinks = $$('.nav-links a[data-nav]');
+  let here = null;
+  // the websites section holds several projects, so it answers with the one whose tab is open
+  const markNav = () => { if (here) navLinks.forEach(a => a.classList.toggle('is-active', a.dataset.nav.split(' ').includes(here.dataset.open || here.id))); };
   const onScroll = () => {
     const max = document.documentElement.scrollHeight - innerHeight;
     if (prog) prog.style.setProperty('--p', max > 0 ? (scrollY / max).toFixed(4) : 0);
@@ -82,15 +41,15 @@
   if ('IntersectionObserver' in window && navLinks.length) {
     const io = new IntersectionObserver(es => es.forEach(e => {
       if (!e.isIntersecting) return;
-      navLinks.forEach(a => a.classList.toggle('is-active', a.dataset.nav.split(' ').includes(e.target.id)));
+      here = e.target; markNav();
     }), { rootMargin: '-45% 0px -50% 0px' });
     $$('section.case').forEach(s => io.observe(s));
   }
 
   /* ---------------- reveals ---------------- */
   const revealEls = [];
-  $$('.case-head').forEach(h => Array.from(h.children).forEach((c, i) => { c.style.setProperty('--rd', (i * 0.07) + 's'); revealEls.push(c); }));
-  $$('.flip-hint, .gallery-shell, .doc-figure, .cta-row, .reels, .reels-accounts, .cup-stage, .loyal, .tv-wall, .braid, .sol-grid, footer > *').forEach(el => revealEls.push(el));
+  $$('.case-head, .sub-head').forEach(h => Array.from(h.children).forEach((c, i) => { c.style.setProperty('--rd', (i * 0.07) + 's'); revealEls.push(c); }));
+  $$('.flip-hint, .gallery-shell, .win, .reels, .reels-accounts, .cup-stage, .loyal, .tv-wall, footer > *').forEach(el => revealEls.push(el));
   if (!reduce && 'IntersectionObserver' in window) {
     const io = new IntersectionObserver(es => es.forEach(e => {
       if (e.isIntersecting) { e.target.classList.add('is-in'); io.unobserve(e.target); }
@@ -143,9 +102,10 @@
     addEventListener('pointermove', e => {
       x = e.clientX; y = e.clientY;
       const t = e.target.closest && e.target.closest('[data-cursor]');
+      if (t && t === active && pill.textContent !== t.dataset.cursor) pill.textContent = t.dataset.cursor;
       if (t !== active) {
         active = t;
-        if (t) { pill.textContent = t.dataset.cursor; pill.classList.toggle('on-dark', t.matches('.cup-stage')); cx = x; cy = y; }
+        if (t) { pill.textContent = t.dataset.cursor; pill.classList.toggle('on-dark', t.matches('.cup-stage.is-open')); cx = x; cy = y; }
         pill.classList.toggle('is-on', !!t);
       }
       if (!raf) raf = requestAnimationFrame(move);
@@ -209,112 +169,191 @@
   /* ---------------- loyalty card ---------------- */
   const loyal = $('[data-loyal]');
   if (loyal) {
-    const card = $('[data-card]', loyal);
-    const press = $('.lcard-press', loyal);
-    const slots = $$('[data-slot]', loyal);
-    const tpl = $('template[data-sticker]', loyal);
-    const countEl = $('[data-count]', loyal);
-    const msg = $('[data-msg]', loyal);
-    const stampBtn = $('[data-stamp]', loyal);
-    const flipBtn = $('[data-flip]', loyal);
-    const resetBtn = $('[data-reset]', loyal);
-    const NEED = 9;
-    let stamps = 0, claimed = false, busy = false;
+    const card = $('[data-card]', loyal), press = $('.lcard-press', loyal);
+    const spots = $$('[data-spot]', loyal), beans = $$('[data-bean]', loyal);
+    const countEl = $('[data-count]', loyal), msg = $('[data-msg]', loyal);
+    const flipBtn = $('[data-flip]', loyal), resetBtn = $('[data-reset]', loyal);
+    const art = $('.bean-art', beans[0]);
+    const lines = ['', 'One bean on already. Six to go.', 'Two on, five to go.', 'Three. Getting there.', 'Four, past halfway.', 'Five. Two to go.', 'Six. One more.', 'All seven. That’s a full card.'];
+    const taken = spots.map(() => false);       // a spot is taken as soon as a bean is on its way
+    let on = 0, lastTurn = 0, busy = false, reveal = 0;
 
-    const lines = [
-      'Tap the card to add your first stamp.',
-      'One down. A good start.', 'Two. You know the way here.', 'Three stamps in.',
-      'Four. Nearly halfway.', 'Five, past halfway.', 'Six. The regulars nod at you now.',
-      'Seven. Two to go.', 'Eight. One more.', 'Nine! The tenth is yours: tap it.'
-    ];
-    const setCount = n => {
-      countEl.textContent = n;
-      countEl.classList.remove('bump'); void countEl.offsetWidth; countEl.classList.add('bump');
+    const flipTo = front => {
+      clearTimeout(reveal); reveal = -1;
+      card.classList.toggle('is-flipped', front);
+      flipBtn.textContent = front ? 'Show the beans' : 'Turn it over';
     };
-    const thunk = () => {
-      if (reduce || !press.animate) return;
-      press.animate([{ transform: 'translateZ(0) scale(1)' }, { transform: 'translateZ(-30px) scale(.975)' }, { transform: 'translateZ(0) scale(1)' }],
-        { duration: 260, easing: 'cubic-bezier(.2,.7,.2,1)' });
+    const tell = bump => {
+      countEl.textContent = on; msg.textContent = lines[on];
+      resetBtn.hidden = on < 2;
+      if (bump) { countEl.classList.remove('bump'); void countEl.offsetWidth; countEl.classList.add('bump'); }
     };
-    const update = () => {
-      card.setAttribute('aria-label', claimed
-        ? 'Loyalty card, complete. Free drink claimed.'
-        : 'Loyalty card, ' + stamps + ' of ' + NEED + ' stamps. Press to ' + (stamps === NEED ? 'claim the free one.' : 'add a stamp.'));
-      stampBtn.textContent = claimed ? 'Start a new card' : stamps === NEED ? 'Claim the free one' : 'Add a stamp';
-      resetBtn.hidden = stamps === 0 || claimed;
-      slots[NEED].classList.toggle('is-ready', stamps === NEED && !claimed);
+    // nobody lines a sticker up perfectly: any angle, but never close to the one before
+    const anyTurn = () => {
+      let r; do { r = Math.random() * 360 - 180; } while (Math.abs(((r - lastTurn + 540) % 360) - 180) < 40);
+      return (lastTurn = r);
     };
+    const nudge = () => Math.random() * 14 - 7;
 
-    const flipTo = back => {
-      card.classList.toggle('is-flipped', back);
-      flipBtn.textContent = back ? 'Show the stamps' : 'Turn it over';
-    };
-
-    const addStamp = () => {
-      if (busy || claimed) return;
-      if (card.classList.contains('is-flipped')) { flipTo(false); return; }
-      const slot = slots[stamps];
-      const s = tpl.content.firstElementChild.cloneNode(true);
-      s.style.setProperty('--sr', (Math.random() * 40 - 20).toFixed(1) + 'deg');
-      if (stamps === NEED) {
-        s.classList.add('sticker-free');
-        s.innerHTML = '<b>free</b>';
-        claimed = true;
-        msg.textContent = 'That one’s on the house. Enjoy it.';
-        if (!reduce && card.animate) {
-          card.animate([{ translate: '0 0' }, { translate: '0 -26px' }, { translate: '0 0' }], { duration: 520, easing: 'cubic-bezier(.2,.9,.3,1.25)' });
-        }
-        setTimeout(() => confetti(slot), 120);
-      } else {
-        stamps++;
-        setCount(stamps);
-        msg.textContent = lines[stamps];
+    function stick(i, { r, dx, dy, fresh }) {
+      const s = document.createElement('span');
+      s.className = 'stuck' + (fresh ? ' is-new' : '');
+      s.style.setProperty('--r', r.toFixed(1) + 'deg');
+      s.style.setProperty('--dx', dx.toFixed(1) + '%'); s.style.setProperty('--dy', dy.toFixed(1) + '%');
+      s.appendChild(art.cloneNode(true));
+      spots[i].appendChild(s);
+      taken[i] = true; on++;
+      tell(fresh);
+      if (!fresh) return;
+      if (navigator.vibrate) navigator.vibrate(on === spots.length ? [12, 40, 18] : 10);
+      if (!reduce && press.animate) {
+        // the card gives a little under the thumb, on the side that was pressed
+        const x = spots[i].offsetLeft / card.offsetWidth - 0.5, y = spots[i].offsetTop / card.offsetHeight - 0.5;
+        press.animate([{ transform: 'none' }, { transform: 'translateZ(-22px) rotateY(' + (x * 12).toFixed(1) + 'deg) rotateX(' + (-y * 10).toFixed(1) + 'deg)' }, { transform: 'none' }],
+          { duration: 340, easing: 'cubic-bezier(.2,.7,.2,1)' });
       }
-      s.classList.add('is-new');
-      slot.appendChild(s);
-      if (navigator.vibrate) navigator.vibrate(claimed ? [12, 40, 18] : 10);
-      thunk();
-      update();
-    };
+      if (on === spots.length) setTimeout(() => confetti(card), 260);
+    }
 
-    const resetCard = () => {
-      busy = true;
-      flipTo(false);
-      const on = $$('.sticker', loyal).reverse();
-      on.forEach((s, i) => setTimeout(() => { s.classList.remove('is-new'); s.classList.add('is-peel'); }, reduce ? 0 : i * 45));
-      setTimeout(() => {
-        on.forEach(s => s.remove());
-        stamps = 0; claimed = false; busy = false;
-        setCount(0); msg.textContent = 'A fresh card. ' + lines[0].replace('your first', 'a');
-        update();
-        stampBtn.focus({ preventScroll: true });
-      }, reduce ? 0 : on.length * 45 + 340);
-    };
+    /* a bean in the air: lifted off the pile, carried over, and set down where the card is by then */
+    const mid = el => { const r = el.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; };
+    function lift(bean) {
+      const el = document.createElement('div'), w = bean.offsetWidth, at = mid(bean);
+      el.className = 'bean-fly'; el.style.width = el.style.height = w + 'px';
+      el.appendChild(art.cloneNode(true)); document.body.appendChild(el);
+      bean.classList.add('is-gone'); bean.classList.remove('is-back');
+      const pill = $('.cursor-pill'); if (pill) pill.classList.remove('is-on');   // the label would cover the spot being aimed for
+      const f = { el, w, x: at.x, y: at.y, r: parseFloat(bean.style.getPropertyValue('--r')), s: 1 };
+      f.draw = () => { el.style.transform = 'translate(' + (f.x - w / 2).toFixed(1) + 'px,' + (f.y - w / 2).toFixed(1) + 'px) rotate(' + f.r.toFixed(1) + 'deg) scale(' + f.s.toFixed(3) + ')'; };
+      f.draw(); return f;
+    }
+    function carry(f, goal, r, s, arc, done) {
+      const x0 = f.x, y0 = f.y, r0 = f.r, s0 = f.s, g = goal();
+      const ms = clamp(Math.hypot(g.x - x0, g.y - y0) * 1.1, 260, 640), t0 = performance.now();
+      const turn = ((r - r0 + 540) % 360 + 360) % 360 - 180;
+      const step = now => {
+        const p = clamp((now - t0) / ms, 0, 1), e = p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2, to = goal();
+        f.x = lerp(x0, to.x, e); f.y = lerp(y0, to.y, e) - Math.sin(e * Math.PI) * arc;
+        f.r = r0 + turn * e; f.s = lerp(s0, s, e) + Math.sin(e * Math.PI) * 0.22;
+        f.draw();
+        if (p < 1) requestAnimationFrame(step); else { f.el.remove(); done(); }
+      };
+      requestAnimationFrame(step);
+    }
+    function send(f, i, drop) {
+      const r = drop ? f.r : anyTurn(), dx = drop ? drop.dx : nudge(), dy = drop ? drop.dy : nudge();
+      const size = spots[i].offsetWidth;
+      const goal = () => { const c = mid(spots[i]); return { x: c.x + dx / 100 * size, y: c.y + dy / 100 * size }; };
+      carry(f, goal, r, size / f.w * 1.16, drop ? 0 : 46, () => stick(i, { r, dx, dy, fresh: true }));
+    }
+    function place(bean, i) {
+      if (busy || !bean || i < 0 || taken[i]) return;
+      taken[i] = true;
+      const keyboard = document.activeElement === bean;
+      const go = () => {
+        if (reduce) { bean.classList.add('is-gone'); stick(i, { r: anyTurn(), dx: nudge(), dy: nudge(), fresh: true }); }
+        else send(lift(bean), i);
+        if (keyboard) (beans.find(b => !b.classList.contains('is-gone')) || resetBtn).focus({ preventScroll: true });
+      };
+      if (card.classList.contains('is-flipped')) { flipTo(false); bean.style.pointerEvents = 'none'; setTimeout(() => { bean.style.pointerEvents = ''; go(); }, reduce ? 0 : 620); } else go();
+    }
+    const nextBean = () => beans.find(b => !b.classList.contains('is-gone') && !b.style.pointerEvents);
+    const nextSpot = () => taken.indexOf(false);
 
-    card.addEventListener('click', addStamp);
-    card.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); addStamp(); } });
-    stampBtn.addEventListener('click', () => (claimed ? resetCard() : addStamp()));
+    /* click a bean and it finds the next blank spot; drag it and it goes where you put it */
+    beans.forEach(bean => {
+      let d = null, skip = false;
+      bean.addEventListener('pointerdown', e => {
+        if (busy || e.button > 0 || d) return;
+        skip = false; d = { id: e.pointerId, x: e.clientX, y: e.clientY, f: null, i: -1 };
+        bean.setPointerCapture(e.pointerId);
+      });
+      const aim = f => {
+        if (card.classList.contains('is-flipped')) return -1;
+        let best = -1, near = spots[0].getBoundingClientRect().width * 0.95;
+        spots.forEach((s, i) => { if (taken[i]) return; const c = mid(s), l = Math.hypot(c.x - f.x, c.y - f.y); if (l < near) { near = l; best = i; } });
+        return best;
+      };
+      bean.addEventListener('pointermove', e => {
+        if (!d || e.pointerId !== d.id) return;
+        if (!d.f) {
+          if (Math.hypot(e.clientX - d.x, e.clientY - d.y) < 7) return;
+          d.f = lift(bean); d.f.s = 1.1; d.ox = d.f.x - d.x; d.oy = d.f.y - d.y; d.lx = e.clientX; skip = true;
+          if (card.classList.contains('is-flipped')) flipTo(false);
+        }
+        d.f.x = e.clientX + d.ox; d.f.y = e.clientY + d.oy;
+        d.f.r += clamp((e.clientX - d.lx) * 0.35, -7, 7); d.lx = e.clientX;      // it swings a little as it is carried
+        d.f.draw();
+        d.i = aim(d.f);
+        spots.forEach((s, i) => s.classList.toggle('is-target', i === d.i));
+      });
+      const drop = e => {
+        if (!d || e.pointerId !== d.id) return;
+        const { f, i } = d; d = null;
+        spots.forEach(s => s.classList.remove('is-target'));
+        if (!f) return;
+        if (i >= 0 && e.type === 'pointerup') {
+          const c = mid(spots[i]), size = spots[i].offsetWidth;
+          taken[i] = true;
+          send(f, i, { dx: clamp((f.x - c.x) / size * 100, -13, 13), dy: clamp((f.y - c.y) / size * 100, -13, 13) });
+        } else {
+          carry(f, () => mid(bean), parseFloat(bean.style.getPropertyValue('--r')), 1, 0, () => bean.classList.remove('is-gone'));
+        }
+      };
+      bean.addEventListener('pointerup', drop);
+      bean.addEventListener('pointercancel', drop);
+      bean.addEventListener('click', () => { if (skip) { skip = false; return; } place(bean, nextSpot()); });
+    });
+
+    card.addEventListener('click', e => {
+      const s = e.target.closest('[data-spot]');
+      if (s && !card.classList.contains('is-flipped')) place(nextBean(), taken[spots.indexOf(s)] ? -1 : spots.indexOf(s));
+      else flipTo(!card.classList.contains('is-flipped'));
+    });
     flipBtn.addEventListener('click', () => flipTo(!card.classList.contains('is-flipped')));
-    resetBtn.addEventListener('click', resetCard);
+
+    // the card comes with its first bean already on, sitting just as it does in the design
+    const fresh = () => { on = 0; taken.fill(false); lastTurn = 0; stick(0, { r: 0, dx: 0, dy: 0 }); };
+    resetBtn.addEventListener('click', () => {
+      if (busy || taken.filter(Boolean).length !== on) return;                   // wait for any bean still in the air
+      busy = true; flipTo(false);
+      const old = $$('.stuck', loyal).slice(1).reverse();
+      old.forEach((s, i) => setTimeout(() => { s.classList.remove('is-new'); s.classList.add('is-peel'); }, reduce ? 0 : i * 55));
+      setTimeout(() => {
+        spots.forEach(s => s.replaceChildren());
+        beans.forEach((b, i) => { b.classList.remove('is-gone'); if (!reduce) { b.style.animationDelay = i * 45 + 'ms'; b.classList.add('is-back'); } });
+        busy = false; fresh();
+        beans[0].focus({ preventScroll: true });
+      }, reduce ? 0 : old.length * 55 + 380);
+    });
 
     if (fine && !reduce) {
       card.addEventListener('pointermove', e => {
         const r = card.getBoundingClientRect();
         const px = (e.clientX - r.left) / r.width, py = (e.clientY - r.top) / r.height;
         card.classList.add('is-tilting');
-        card.style.setProperty('--ry', ((px - 0.5) * 18).toFixed(2) + 'deg');
-        card.style.setProperty('--rx', ((0.5 - py) * 14).toFixed(2) + 'deg');
-        $$('.lcard-face', card).forEach(f => {
-          f.style.setProperty('--gx', (px * 100).toFixed(1) + '%');
-          f.style.setProperty('--gy', (py * 100).toFixed(1) + '%');
-        });
+        card.style.setProperty('--ry', ((px - 0.5) * 14).toFixed(2) + 'deg');
+        card.style.setProperty('--rx', ((0.5 - py) * 10).toFixed(2) + 'deg');
+        card.style.setProperty('--gx', (px * 100).toFixed(1) + '%');
+        card.style.setProperty('--gy', (py * 100).toFixed(1) + '%');
       });
       card.addEventListener('pointerleave', () => {
         card.classList.remove('is-tilting');
         card.style.setProperty('--rx', '0deg'); card.style.setProperty('--ry', '0deg');
       });
     }
-    update();
+
+    fresh();
+    // show the front first, then turn it over once it is in view
+    flipBtn.textContent = 'Show the beans';
+    if (reduce || !('IntersectionObserver' in window)) flipTo(false);
+    else {
+      const io = new IntersectionObserver(es => {
+        if (!es.some(e => e.isIntersecting)) return;
+        io.disconnect(); if (reveal === 0) reveal = setTimeout(() => flipTo(false), 1300);
+      }, { threshold: 0.6 });
+      io.observe(card);
+    }
   }
 
   /* ---------------- wall menus ---------------- */
@@ -342,67 +381,42 @@
     }, '0px');
   }
 
-  /* ---------------- the braid ---------------- */
-  const braid = $('[data-braid]');
-  if (braid) {
-    const ctx = braid.getContext('2d');
-    const palette = ['#6B1D2E', '#C2A04A', '#1F8A3B', '#8A9A86', '#5F7E95', '#1E2C3B'];
-    const strands = Array.from({ length: 12 }, (_, i) => ({ color: palette[i % 6], phase: (i / 12) * Math.PI * 2, lane: i - 5.5 }));
-    let W = 0, H = 0, knot = 0.42, knotT = 0.42, t = 0, on = false, raf = 0;
-    const size = () => {
-      const dpr = Math.min(devicePixelRatio || 1, 2);
-      W = braid.clientWidth; H = braid.clientHeight;
-      braid.width = W * dpr; braid.height = H * dpr;
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  /* ---------------- websites: tabs in one window ---------------- */
+  const win = $('[data-win]');
+  if (win) {
+    const section = win.closest('section'), strip = $('.win-tabs', win);
+    const tabs = $$('[data-tab]', win), pages = tabs.map(t => $('#' + t.dataset.tab));
+    let open = -1;
+    const pick = (i, { focus } = {}) => {
+      if (focus) tabs[i].focus({ preventScroll: true });
+      if (i === open) return;
+      const first = open < 0, from = i > open ? 1 : -1;
+      open = i;
+      tabs.forEach((t, n) => { t.setAttribute('aria-selected', n === i); t.tabIndex = n === i ? 0 : -1; });
+      pages.forEach((p, n) => { p.hidden = n !== i; p.classList.remove('is-turning'); });
+      if (!first) $$('img[loading]', pages[i]).forEach(m => { m.loading = 'eager'; });
+      strip.style.setProperty('--at', i);
+      win.classList.add('is-set');
+      section.dataset.open = tabs[i].dataset.tab; markNav();
+      if (!first && !reduce) { pages[i].style.setProperty('--from', from); void pages[i].offsetWidth; pages[i].classList.add('is-turning'); }
     };
-    const ease = x => x * x * (3 - 2 * x);
-    const draw = () => {
-      ctx.clearRect(0, 0, W, H);
-      const mid = H / 2, kx = W * knot, R = H * 0.2, spread = H * 0.07, k = (Math.PI * 2) / Math.max(70, H * 0.55);
-      const step = 5;
-      const segs = [];
-      strands.forEach(s => {
-        let px = null, py = null, pz = 0;
-        for (let x = -step; x <= W + step; x += step) {
-          let y, z;
-          if (x < kx) {
-            const f = ease(clamp((kx - x) / Math.max(1, kx), 0, 1));
-            y = mid + s.lane * spread * f * 1.6 + Math.sin(x * 0.012 + t * 0.6 + s.phase) * 6 * f;
-            z = Math.cos(s.phase);
-          } else {
-            const g = ease(clamp((x - kx) / (H * 0.9), 0, 1));
-            const a = (x - kx) * k - t * 1.4 + s.phase;
-            y = mid + Math.sin(a) * R * g + s.lane * 0.6 * (1 - g);
-            z = Math.cos(a);
-          }
-          if (px !== null) segs.push({ x1: px, y1: py, x2: x, y2: y, z: (z + pz) / 2, c: s.color });
-          px = x; py = y; pz = z;
-        }
-      });
-      segs.sort((a, b) => a.z - b.z);
-      ctx.lineCap = 'round';
-      segs.forEach(sg => {
-        ctx.globalAlpha = 0.55 + (sg.z + 1) * 0.225;
-        ctx.strokeStyle = sg.c;
-        ctx.lineWidth = 2.2 + (sg.z + 1) * 0.9;
-        ctx.beginPath(); ctx.moveTo(sg.x1, sg.y1); ctx.lineTo(sg.x2, sg.y2); ctx.stroke();
-      });
-      ctx.globalAlpha = 1;
-    };
-    const loop = () => {
-      t += 0.016; knot = lerp(knot, knotT, 0.06);
-      draw();
-      raf = on ? requestAnimationFrame(loop) : 0;
-    };
-    size(); draw();
-    new ResizeObserver(() => { size(); draw(); }).observe(braid);
-    if (!reduce) {
-      braid.addEventListener('pointermove', e => {
-        const r = braid.getBoundingClientRect();
-        knotT = clamp((e.clientX - r.left) / r.width, 0.12, 0.85);
-      });
-      braid.addEventListener('pointerleave', () => { knotT = 0.42; });
-      whileVisible(braid, v => { on = v; if (v && !raf) raf = requestAnimationFrame(loop); }, '0px');
+    tabs.forEach((t, i) => t.addEventListener('click', () => pick(i)));
+    strip.addEventListener('keydown', e => {
+      const to = { ArrowLeft: open - 1, ArrowRight: open + 1, Home: 0, End: tabs.length - 1 }[e.key];
+      if (to === undefined) return;
+      e.preventDefault(); pick((to + tabs.length) % tabs.length, { focus: true });
+    });
+    // links to a tab by name (#dignity, #solidarity, #portfolio), here or from outside, open it first
+    const named = hash => tabs.findIndex(t => '#' + t.dataset.tab === hash);
+    $$('a[href^="#"]').forEach(a => { const i = named(a.getAttribute('href')); if (i >= 0) a.addEventListener('click', () => pick(i)); });
+    addEventListener('hashchange', () => { const i = named(location.hash); if (i >= 0) { pick(i); pages[i].scrollIntoView(); } });
+    const asked = named(location.hash);
+    pick(Math.max(0, asked));
+    if (asked >= 0) { $$('img[loading]', pages[asked]).forEach(m => { m.loading = 'eager'; }); pages[asked].scrollIntoView({ behavior: 'instant' }); }
+    // fetch the hidden tab's pictures as the window nears, so it opens complete
+    if ('IntersectionObserver' in window) {
+      const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { io.disconnect(); $$('img[loading]', win).forEach(m => { m.loading = 'eager'; }); } }, { rootMargin: '500px 0px' });
+      io.observe(win);
     }
   }
 
