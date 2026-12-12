@@ -428,7 +428,10 @@
         .catch(err => {
           console.warn('3D cups unavailable', err);
           const st = $('[data-cup-status]', stage);
-          if (st) st.textContent = 'The 3D cups need WebGL to turn.';
+          // only blame WebGL when it is really missing; anything else is a load failure
+          const gl = document.createElement('canvas');
+          const hasGL = !!(window.WebGLRenderingContext && (gl.getContext('webgl2') || gl.getContext('webgl')));
+          if (st) st.textContent = hasGL ? 'The 3D cups didn’t load. Try refreshing the page.' : 'The 3D cups need WebGL to turn.';
         });
     };
     if ('IntersectionObserver' in window) {
