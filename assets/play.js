@@ -356,30 +356,11 @@
     }
   }
 
-  /* ---------------- wall menus ---------------- */
-  const tvs = $$('[data-tv]');
-  if (tvs.length) {
-    const setGlow = tv => {
-      const on = $('.tv-slide.is-on img', tv);
-      if (on) $('.tv-glow', tv).style.background = 'url("' + on.currentSrc + '") center / cover';
-    };
-    tvs.forEach(setGlow);
-    let timer = 0;
-    const advance = () => tvs.forEach((tv, i) => {
-      const slides = $$('.tv-slide', tv);
-      if (slides.length < 2) return;
-      setTimeout(() => {
-        const cur = slides.findIndex(s => s.classList.contains('is-on'));
-        slides[cur].classList.remove('is-on');
-        slides[(cur + 1) % slides.length].classList.add('is-on');
-        setGlow(tv);
-      }, i * 380);   // the screens change one after another, like a real wall
-    });
-    if (!reduce) whileVisible($('[data-tvwall]'), v => {
-      clearInterval(timer);
-      if (v) timer = setInterval(advance, 5200);
-    }, '0px');
-  }
+  /* ---------------- wall menus: the moving one runs only while it is on screen ---------------- */
+  if (!reduce) $$('[data-tv-video]').forEach(v => {
+    v.addEventListener('playing', () => v.classList.add('is-playing'));
+    whileVisible(v, on => { if (on) { const p = v.play(); if (p && p.catch) p.catch(() => {}); } else v.pause(); }, '200px');
+  });
 
   /* ---------------- websites: tabs in one window ---------------- */
   const win = $('[data-win]');

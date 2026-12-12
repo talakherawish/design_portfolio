@@ -1,0 +1,50 @@
+[
+  {
+    "slug": "meet-the-new-cup",
+    "caption": "meet the new cup",
+    "mp4": "clips/meet-the-new-cup.mp4",
+    "poster": "clips/meet-the-new-cup.jpg"
+  },
+  {
+    "slug": "welcome-in",
+    "caption": "welcome in",
+    "mp4": "clips/welcome-in.mp4",
+    "poster": "clips/welcome-in.jpg"
+  },
+  {
+    "slug": "fresh-batch",
+    "caption": "fresh batch, as always",
+    "mp4": "clips/fresh-batch.mp4",
+    "poster": "clips/fresh-batch.jpg"
+  },
+  {
+    "slug": "ice-caramel-latte",
+    "caption": "ice caramel latte",
+    "mp4": "clips/ice-caramel-latte.mp4",
+    "poster": "clips/ice-caramel-latte.jpg"
+  },
+  {
+    "slug": "season-greetings",
+    "caption": "season’s greetings",
+    "mp4": "clips/season-greetings.mp4",
+    "poster": "clips/season-greetings.jpg"
+  },
+  {
+    "slug": "see-you-around",
+    "caption": "see you around",
+    "mp4": "clips/see-you-around.mp4",
+    "poster": "clips/see-you-around.jpg"
+  },
+  {
+    "slug": "cliche",
+    "caption": "cliché",
+    "mp4": "clips/cliche.mp4",
+    "poster": "clips/cliche.jpg"
+  },
+  {
+    "slug": "cup-song",
+    "caption": "cup song",
+    "mp4": "clips/cup-song.mp4",
+    "poster": "clips/cup-song.jpg"
+  }
+]
