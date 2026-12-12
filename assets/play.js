@@ -217,15 +217,26 @@
 
     /* a bean in the air: lifted off the pile, carried over, and set down where the card is by then */
     const mid = el => { const r = el.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; };
-    function lift(bean) {
-      const el = document.createElement('div'), w = bean.offsetWidth, at = mid(bean);
+    function flyer(w, at, r, s) {
+      const el = document.createElement('div');
       el.className = 'bean-fly'; el.style.width = el.style.height = w + 'px';
       el.appendChild(art.cloneNode(true)); document.body.appendChild(el);
-      bean.classList.add('is-gone'); bean.classList.remove('is-back');
-      const pill = $('.cursor-pill'); if (pill) pill.classList.remove('is-on');   // the label would cover the spot being aimed for
-      const f = { el, w, x: at.x, y: at.y, r: parseFloat(bean.style.getPropertyValue('--r')), s: 1 };
+      const f = { el, w, x: at.x, y: at.y, r, s };
       f.draw = () => { el.style.transform = 'translate(' + (f.x - w / 2).toFixed(1) + 'px,' + (f.y - w / 2).toFixed(1) + 'px) rotate(' + f.r.toFixed(1) + 'deg) scale(' + f.s.toFixed(3) + ')'; };
       f.draw(); return f;
+    }
+    function lift(bean) {
+      bean.classList.add('is-gone'); bean.classList.remove('is-back');
+      const pill = $('.cursor-pill'); if (pill) pill.classList.remove('is-on');   // the label would cover the spot being aimed for
+      return flyer(bean.offsetWidth, mid(bean), parseFloat(bean.style.getPropertyValue('--r')), 1);
+    }
+    /* on a phone the pile is put away and each tap on the card brings a sticker down
+       onto the next spot, so the bean never lands somewhere off screen */
+    const tapMode = matchMedia('(max-width:860px)');
+    function dropOn(bean, i) {
+      bean.classList.add('is-gone'); bean.classList.remove('is-back');
+      const size = spots[i].offsetWidth, c = mid(spots[i]);
+      return flyer(size, { x: c.x + size * 0.6, y: c.y - size * 2.4 }, anyTurn() - 70, 1.5);
     }
     function carry(f, goal, r, s, arc, done) {
       const x0 = f.x, y0 = f.y, r0 = f.r, s0 = f.s, g = goal();
@@ -252,7 +263,7 @@
       const keyboard = document.activeElement === bean;
       const go = () => {
         if (reduce) { bean.classList.add('is-gone'); stick(i, { r: anyTurn(), dx: nudge(), dy: nudge(), fresh: true }); }
-        else send(lift(bean), i);
+        else send(tapMode.matches ? dropOn(bean, i) : lift(bean), i);
         if (keyboard) (beans.find(b => !b.classList.contains('is-gone')) || resetBtn).focus({ preventScroll: true });
       };
       if (card.classList.contains('is-flipped')) { flipTo(false); bean.style.pointerEvents = 'none'; setTimeout(() => { bean.style.pointerEvents = ''; go(); }, reduce ? 0 : 620); } else go();
@@ -306,6 +317,11 @@
     });
 
     card.addEventListener('click', e => {
+      if (tapMode.matches) {
+        const i = nextSpot();
+        if (i >= 0) place(nextBean(), i); else flipTo(!card.classList.contains('is-flipped'));
+        return;
+      }
       const s = e.target.closest('[data-spot]');
       if (s && !card.classList.contains('is-flipped')) place(nextBean(), taken[spots.indexOf(s)] ? -1 : spots.indexOf(s));
       else flipTo(!card.classList.contains('is-flipped'));

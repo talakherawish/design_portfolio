@@ -197,11 +197,28 @@
 
 /* ---------- loyalty card: 505's cup-shaped card, and the bean stickers that go on it ---------- */
 .loyal{
-  --card-w:min(370px,76vw);
+  /* the whole card, with its shadow, fits in the window under the sticky header;
+     .6715 is the card's own width to height (932/1388) */
+  --card-w:min(320px,76vw,calc((100svh - 250px) * .6715));
   display:grid; grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);
   gap:clamp(20px,4vw,56px); align-items:center;
 }
-@media (max-width:860px){ .loyal{ grid-template-columns:1fr; } }
+/* stacked, the pile would sit under the card and every bean would land off screen,
+   so it is put away and a tap on the card adds the next one (play.js, tapMode) */
+.say-tap{ display:none; }
+@media (max-width:860px){
+  .loyal{ grid-template-columns:1fr; gap:8px; }
+  .bean-pile, .say-pile{ display:none; }
+  .say-tap{ display:inline; }
+  .loyal-side{ text-align:center; }
+  .loyal-count, .loyal-actions{ justify-content:center; }
+  .loyal-msg{ margin-inline:auto; margin-top:4px; }
+  .loyal-stage{ padding-bottom:0; }
+  .lcard-shadow{ margin-top:10px; }
+  .lc-n{ font-size:3rem; }
+  .loyal-actions{ margin-top:12px; gap:8px; }
+  .loyal-actions .btn{ padding-inline:16px; }
+}
 .loyal-stage{ position:relative; display:grid; grid-template-columns:minmax(0,1fr); justify-items:center; padding:16px 0 10px; perspective:1500px; }
 .lcard-float{ transform-style:preserve-3d; }
 @media (prefers-reduced-motion: no-preference){

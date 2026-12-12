@@ -271,14 +271,17 @@
   }
   .lightbox.is-open{ opacity:1; visibility:visible; pointer-events:auto; transition:opacity .24s ease, visibility 0s linear 0s; }
   .lb-img{
+    position:relative; z-index:1;
     max-width:min(880px,100%); max-height:88vh; width:auto; height:auto;
     filter:drop-shadow(0 20px 40px var(--scrim-drop));
   }
   /* a new lightbox image slides in from the side the user is moving towards */
   .lb-img.lb-anim{ animation:lb-in .28s cubic-bezier(.22,.68,.36,1) both; }
   @keyframes lb-in{ from{ opacity:0; transform:translateX(calc(var(--lb-dir, 0) * 28px)); } }
+  /* the controls sit above the image: it is added to the dialog after them and
+     takes a transform while it slides, which would otherwise paint it on top */
   .lb-close, .lb-arrow{
-    position:absolute; border-radius:50%; background:var(--control-face);
+    position:absolute; z-index:2; border-radius:50%; background:var(--control-face);
     border:1px solid var(--control-edge); color:var(--paper);
     display:flex; align-items:center; justify-content:center; cursor:pointer;
     transition:background .18s ease;
@@ -288,7 +291,14 @@
   .lb-arrow{ top:50%; translate:0 -50%; width:48px; height:48px; }
   .lb-arrow.lb-prev{ left:clamp(8px,3vw,32px); }
   .lb-arrow.lb-next{ right:clamp(8px,3vw,32px); }
-  @media (max-width:560px){ .lb-arrow{ width:44px; height:44px; } }
+  /* on a phone the image fills the width, so the arrows move under it instead of over its edges */
+  @media (max-width:560px){
+    .lightbox{ padding:76px 12px 96px; }
+    .lb-img{ max-height:100%; }
+    .lb-arrow{ width:44px; height:44px; top:auto; bottom:28px; translate:none; }
+    .lb-arrow.lb-prev{ left:calc(50% - 60px); }
+    .lb-arrow.lb-next{ right:calc(50% - 60px); }
+  }
 
   /* ---------- social reels carousel ---------- */
   .reels{ position:relative; max-width:1100px; margin:0 auto; }
@@ -511,7 +521,7 @@
       <div class="sub-piece" id="loyalty">
         <div class="sub-head">
           <h3 class="sub-title">Loyalty card</h3>
-          <p class="case-desc">505’s card is cut in the shape of its own cup, with seven spots on the back. Each coffee comes with a bean sticker. Pick one to stick it on, or drag it where you want it.</p>
+          <p class="case-desc">505’s card is cut in the shape of its own cup, with seven spots on the back. Each coffee comes with a bean sticker. <span class="say-pile">Pick one to stick it on, or drag it where you want it.</span><span class="say-tap">Tap the card to stick one on.</span></p>
         </div>
 
       <div class="loyal" data-loyal>
