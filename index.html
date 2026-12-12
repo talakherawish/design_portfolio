@@ -141,13 +141,12 @@
   /* ---------- nav ---------- */
   .nav{
     position:sticky; top:0; z-index:40;
-    display:flex; align-items:center; justify-content:space-between;
+    display:flex; align-items:center; justify-content:flex-end;
     gap:16px; flex-wrap:wrap;
     padding:16px var(--pad-inline);
     background:var(--paper);
     border-bottom:1px solid var(--line);
   }
-  .nav-mark{ font-family:var(--font-display); font-size:1.3rem; letter-spacing:0.04em; color:var(--navy); text-decoration:none; }
   .nav-links{ list-style:none; display:flex; gap:clamp(14px,2.4vw,32px); margin:0; padding:0; }
   .nav-links a{
     text-decoration:none; color:var(--ink-soft); font-size:var(--fs-small); font-weight:500;
@@ -417,7 +416,6 @@
 </svg>
 
 <header class="nav">
-  <a class="nav-mark" href="#top">Tala Kherawish</a>
   <ul class="nav-links">
     <li><a href="#zaan" data-nav="zaan packaging signage">Hospitality</a></li>
     <li><a href="#aqar" data-nav="aqar">Product</a></li>

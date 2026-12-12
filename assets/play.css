@@ -17,8 +17,6 @@
   --slot-edge:#CDBF9A;
 }
 
-.nav-mark{ font-family:var(--font-name); font-weight:400; font-variation-settings:"SOFT" 100; letter-spacing:-.01em; }
-
 /* ---------- nav: progress line and the section you're in ---------- */
 .nav-progress{
   position:absolute; left:0; bottom:-1px; height:2px; width:100%;
