@@ -461,7 +461,9 @@ export async function mountCups(stage, { reduce = false } = {}) {
     const raw = clock.getDelta(), dt = Math.min(0.05, raw); t += dt; pace(raw);
     const n = Math.max(1, Math.ceil(dt / 0.011));
     cups.forEach(c => { c.swing = reduce ? 0 : Math.sin(t * 0.7 + c.ph) * 0.03; });
-    for (let i = 0; i < n; i++) tick(dt / n);
+    // Safari rounds the clock to whole milliseconds, so two frames can land on the same tick;
+    // a zero-length step would divide by zero in tick() and leave the latte's state NaN for good
+    if (dt > 0) for (let i = 0; i < n; i++) tick(dt / n);
     let busy = !reduce;
     cups.forEach(c => {
       const near = clamp(c.pos.z / Math.max(0.1, dist * 0.4), 0, 1);
